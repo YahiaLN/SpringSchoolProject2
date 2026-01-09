@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SkillShare</title>
+
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --background: 0 0% 100%;
+            --foreground: 222.2 84% 4.9%;
+            --primary: 222.2 47.4% 11.2%;
+            --primary-foreground: 210 40% 96%;
+            --secondary: 210 40% 96%;
+            --secondary-foreground: 222.2 47.4% 11.2%;
+            --muted: 210 40% 96%;
+            --muted-foreground: 215.4 16.3% 46.9%;
+            --accent: 210 100% 50%;
+            --accent-foreground: 210 40% 96%;
+            --border: 214.3 31.8% 91.4%;
+            --radius: 0.5rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: hsl(var(--background));
+            color: hsl(var(--foreground));
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+        }
+
+        .rating-stars .fa-star {
+            color: #ffc107;
+        }
+
+        .btn-base {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            font-weight: 500;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            text-decoration: none;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: hsl(var(--primary));
+            color: hsl(var(--primary-foreground));
+        }
+
+        .btn-primary:hover {
+            background-color: hsl(222.2 47.4% 21.2%);
+            transform: translateY(-1px);
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .card {
+            background-color: hsl(var(--background));
+            border: 1px solid hsl(var(--border));
+            border-radius: var(--radius);
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-color: hsl(var(--primary));
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background-color: hsl(var(--secondary));
+            color: hsl(var(--secondary-foreground));
+            border-radius: calc(var(--radius) * 0.75);
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: var(--radius);
+            border: 1px solid;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-info {
+            background-color: #e0f2fe;
+            border-color: #0284c7;
+            color: #0c4a6e;
+        }
+    </style>
+</head>
+<body class="bg-white">
+
+<nav class="border-b border-slate-200 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <a th:href="@{/dashboard}" class="flex items-center gap-2 text-lg font-bold text-slate-900">
+                <i class="fas fa-graduation-cap text-blue-600"></i>
+                <span>SkillShare</span>
+            </a>
+            <button class="md:hidden" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="hidden md:flex items-center gap-8">
+                <ul class="flex items-center gap-8">
+                    <li>
+                        <a th:href="@{/dashboard}" class="text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-2">
+                            <i class="fas fa-home"></i> Dashboard
+                        </a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()">
+                        <a th:href="@{/profile}" class="text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-2">
+                            <i class="fas fa-user"></i> Profile
+                        </a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()">
+                        <a th:href="@{/inbox}" class="text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-2">
+                            <i class="fas fa-inbox"></i> Inbox
+                        </a>
+                    </li>
+                    <li sec:authorize="hasRole('ADMIN')">
+                        <a th:href="@{/admin}" class="text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-2">
+                            <i class="fas fa-cog"></i> Admin
+                        </a>
+                    </li>
+                </ul>
+                <div class="flex items-center gap-4 ml-auto border-l border-slate-200 pl-8">
+                    <div sec:authorize="!isAuthenticated()" class="flex items-center gap-3">
+                        <a th:href="@{/login}" class="text-slate-600 hover:text-slate-900 transition-colors">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                        <a th:href="@{/register}" class="btn-base btn-primary btn-sm">
+                            <i class="fas fa-user-plus"></i> Register
+                        </a>
+                    </div>
+                    <div sec:authorize="isAuthenticated()" class="flex items-center gap-4">
+                        <span class="text-slate-700" sec:authentication="name"></span>
+                        <a th:href="@{/logout}" class="text-slate-600 hover:text-slate-900 transition-colors">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+        <h1 class="text-3xl font-bold text-slate-900 flex items-center gap-2">
+            <i class="fas fa-home text-blue-600"></i>
+            Mentorship Listings
+        </h1>
+        <a th:href="@{/listing/create}" class="btn-base btn-primary" sec:authorize="isAuthenticated()">
+            <i class="fas fa-plus"></i> Create Listing
+        </a>
+    </div>
+
+
+    <form th:action="@{/dashboard}" method="get" class="mb-8">
+        <div class="flex gap-2">
+            <input type="text" class="flex-1 px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                   name="search"
+                   th:value="${search}"
+                   placeholder="Search by skill, category, mentor, or description...">
+            <button class="btn-base btn-primary" type="submit">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </div>
+    </form>
+
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" th:if="${listings != null and !listings.isEmpty()}">
+        <div class="card p-6" th:each="listing : ${listings}">
+            <h5 class="text-lg font-semibold text-slate-900 mb-2 flex items-center gap-2">
+                <i class="fas fa-user-tie text-blue-600"></i>
+                <span th:text="${listing.mentorUsername}"></span>
+            </h5>
+            <h6 class="text-sm font-medium text-slate-600 mb-3 flex items-center gap-2">
+                <i class="fas fa-code text-slate-500"></i>
+                <span th:text="${listing.skillName}"></span>
+                <span class="badge" th:text="${listing.skillCategory}"></span>
+            </h6>
+            <p class="text-slate-600 text-sm mb-4" th:text="${listing.description}"></p>
+            <div class="mb-4" th:if="${listing.averageRating != null}">
+                <div class="flex items-center gap-2">
+                    <span class="rating-stars flex gap-1">
+                        <i class="fas fa-star text-yellow-400" th:each="i : ${#numbers.sequence(1, listing.averageRating.intValue())}"></i>
+                    </span>
+                    <small class="text-slate-500">
+                        <span th:text="${#numbers.formatDecimal(listing.averageRating, 1, 1)}"></span>
+                        (<span th:text="${listing.reviewCount}"></span> reviews)
+                    </small>
+                </div>
+            </div>
+            <a th:href="@{/listing/{id}(id=${listing.id})}" class="btn-base btn-primary btn-sm w-full justify-center">
+                <i class="fas fa-eye"></i> View Details
+            </a>
+        </div>
+    </div>
+
+
+    <div class="alert alert-info" th:if="${listings == null or listings.isEmpty()}">
+        <i class="fas fa-info-circle text-blue-600"></i>
+        <span>No listings found. Try a different search term.</span>
+    </div>
+</main>
+
+
+<footer class="border-t border-slate-200 bg-slate-50 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <p class="text-center text-slate-600 text-sm">&copy; 2026 SkillShare. All rights reserved.</p>
+    </div>
+</footer>
+</body>
+</html>

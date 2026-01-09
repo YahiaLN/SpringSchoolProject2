@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listing Details - SkillShare</title>
+
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .rating-stars .fa-star {
+            color: #eab308;
+        }
+        body {
+            @apply bg-slate-50;
+        }
+    </style>
+</head>
+<body class="bg-slate-50">
+
+<nav class="border-b border-slate-200 bg-white sticky top-0 z-50">
+    <div class="container mx-auto px-4 py-3">
+        <div class="flex items-center justify-between">
+            <a th:href="@{/dashboard}" class="flex items-center gap-2 text-lg font-semibold text-slate-900 hover:text-blue-600 transition-colors">
+                <i class="fas fa-graduation-cap text-blue-600"></i> SkillShare
+            </a>
+            <button class="md:hidden p-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="fas fa-bars text-slate-600"></i>
+            </button>
+            <div class="hidden md:flex items-center gap-8">
+                <div class="flex items-center gap-6">
+                    <a th:href="@{/dashboard}" class="text-slate-600 hover:text-blue-600 transition-colors">
+                        <i class="fas fa-home"></i> Dashboard
+                    </a>
+                    <a th:href="@{/profile}" sec:authorize="isAuthenticated()" class="text-slate-600 hover:text-blue-600 transition-colors">
+                        <i class="fas fa-user"></i> Profile
+                    </a>
+                    <a th:href="@{/inbox}" sec:authorize="isAuthenticated()" class="text-slate-600 hover:text-blue-600 transition-colors">
+                        <i class="fas fa-inbox"></i> Inbox
+                    </a>
+                    <a th:href="@{/admin}" sec:authorize="hasRole('ADMIN')" class="text-slate-600 hover:text-blue-600 transition-colors">
+                        <i class="fas fa-cog"></i> Admin
+                    </a>
+                </div>
+                <div class="flex items-center gap-4 border-l border-slate-200 pl-6">
+                    <a th:href="@{/login}" sec:authorize="!isAuthenticated()" class="text-slate-600 hover:text-blue-600 transition-colors">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </a>
+                    <a th:href="@{/register}" sec:authorize="!isAuthenticated()" class="text-slate-600 hover:text-blue-600 transition-colors">
+                        <i class="fas fa-user-plus"></i> Register
+                    </a>
+                    <span sec:authorize="isAuthenticated()" class="text-slate-600" sec:authentication="name"></span>
+                    <a th:href="@{/logout}" sec:authorize="isAuthenticated()" class="text-slate-600 hover:text-blue-600 transition-colors">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+
+<main class="container mx-auto px-4 py-8">
+
+    <a th:href="@{/dashboard}" class="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 mb-6 transition-colors">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+
+
+    <div class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-6 md:p-8">
+
+            <div class="mb-6">
+                <h2 class="text-3xl font-bold text-slate-900 mb-2">
+                    <i class="fas fa-user-tie text-blue-600 mr-2"></i>
+                    <span th:text="${listing.mentorUsername}"></span>
+                </h2>
+                <div class="flex items-center gap-3 flex-wrap">
+                    <h5 class="text-lg text-slate-600">
+                        <i class="fas fa-code text-blue-600 mr-1"></i>
+                        <span th:text="${listing.skillName}"></span>
+                    </h5>
+                    <span class="inline-block bg-slate-100 text-slate-700 px-3 py-1 rounded-full text-sm" th:text="${listing.skillCategory}"></span>
+                </div>
+            </div>
+
+
+            <div class="mb-6" th:if="${listing.averageRating != null}">
+                <div class="flex items-center gap-2">
+                        <span class="rating-stars text-lg">
+                            <i class="fas fa-star" th:each="i : ${#numbers.sequence(1, listing.averageRating.intValue())}"></i>
+                        </span>
+                    <strong class="text-slate-900" th:text="${#numbers.formatDecimal(listing.averageRating, 1, 1)}"></strong>
+                    <span class="text-slate-600">(<span th:text="${listing.reviewCount}"></span> reviews)</span>
+                </div>
+            </div>
+
+
+            <div class="mb-6 pb-6 border-b border-slate-200">
+                <h6 class="text-lg font-semibold text-slate-900 mb-2">About the Mentor</h6>
+                <p class="text-slate-600 mb-3" th:text="${listing.mentorBio ?: 'No bio available.'}"></p>
+                <p class="text-slate-600"><strong class="text-slate-900">Email:</strong> <span th:text="${listing.mentorEmail}"></span></p>
+            </div>
+
+
+            <div class="mb-6 pb-6 border-b border-slate-200">
+                <h6 class="text-lg font-semibold text-slate-900 mb-2">Description</h6>
+                <p class="text-slate-600" th:text="${listing.description}"></p>
+            </div>
+
+
+            <div class="bg-slate-50 rounded-lg p-4 mb-6 border border-slate-200" sec:authorize="isAuthenticated()"
+                 th:if="${currentUserId != listing.mentorId and !listing.hasPendingRequest}">
+                <h6 class="text-lg font-semibold text-slate-900 mb-4">Request Mentorship</h6>
+                <form th:action="@{/listing/{id}/request(id=${listing.id})}" method="post">
+                    <div class="mb-4">
+                        <label for="requestNote" class="block text-sm font-medium text-slate-900 mb-2">Message (Optional)</label>
+                        <textarea class="w-full px-3 py-2 border border-slate-300 rounded-md text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                  id="requestNote" name="requestNote" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors font-medium">
+                        <i class="fas fa-paper-plane"></i> Send Request
+                    </button>
+                </form>
+            </div>
+
+
+            <div th:if="${listing.hasPendingRequest}" class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 text-blue-900">
+                <i class="fas fa-clock text-blue-600 mr-2"></i> You have a pending request for this listing.
+            </div>
+
+
+            <div class="bg-slate-50 rounded-lg p-4 mb-6 border border-slate-200" sec:authorize="isAuthenticated()"
+                 th:if="${listing.canReview}">
+                <h6 class="text-lg font-semibold text-slate-900 mb-4">Leave a Review</h6>
+                <form th:action="@{/listing/{id}/review(id=${listing.id})}" method="post">
+                    <div class="mb-4">
+                        <label for="rating" class="block text-sm font-medium text-slate-900 mb-2">Rating (1-5)</label>
+                        <select class="w-full px-3 py-2 border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                id="rating" name="rating" required>
+                            <option value="">Select rating</option>
+                            <option value="1">1 - Poor</option>
+                            <option value="2">2 - Fair</option>
+                            <option value="3">3 - Good</option>
+                            <option value="4">4 - Very Good</option>
+                            <option value="5">5 - Excellent</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="comment" class="block text-sm font-medium text-slate-900 mb-2">Comment</label>
+                        <textarea class="w-full px-3 py-2 border border-slate-300 rounded-md text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                  id="comment" name="comment" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md transition-colors font-medium">
+                        <i class="fas fa-star"></i> Submit Review
+                    </button>
+                </form>
+            </div>
+
+
+            <div class="mt-6">
+                <h5 class="text-xl font-semibold text-slate-900 mb-4">Reviews</h5>
+                <div th:if="${listing.reviews != null and !listing.reviews.isEmpty()}">
+                    <div class="border border-slate-200 rounded-lg overflow-hidden" th:each="review : ${listing.reviews}">
+                        <div class="p-4 hover:bg-slate-50 transition-colors">
+                            <div class="flex items-center justify-between mb-2">
+                                <strong class="text-slate-900" th:text="${review.menteeUsername}"></strong>
+                                <span class="rating-stars text-sm">
+                                        <i class="fas fa-star" th:each="i : ${#numbers.sequence(1, review.rating)}"></i>
+                                    </span>
+                            </div>
+                            <p class="text-slate-600 mb-2" th:text="${review.comment}"></p>
+                            <small class="text-slate-400" th:text="${#temporals.format(review.createdAt, 'yyyy-MM-dd HH:mm')}"></small>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${listing.reviews == null or listing.reviews.isEmpty()}" class="text-slate-400 text-center py-4">
+                    No reviews yet.
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+
+<footer class="border-t border-slate-200 bg-white py-6 mt-12">
+    <div class="container mx-auto px-4 text-center">
+        <p class="text-slate-600">&copy; 2026 SkillShare. All rights reserved.</p>
+    </div>
+</footer>
+</body>
+</html>

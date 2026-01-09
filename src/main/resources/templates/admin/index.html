@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - SkillShare</title>
+    <!-- Replaced Bootstrap with Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-50">
+
+<nav class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <a th:href="@{/dashboard}" class="flex items-center gap-2 font-semibold text-lg text-slate-900">
+                <i class="fas fa-graduation-cap text-blue-600"></i> SkillShare
+            </a>
+            <button class="lg:hidden" type="button" data-toggle="collapse" data-target="#navbarNav">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div id="navbarNav" class="hidden lg:flex items-center gap-8">
+                <a th:href="@{/dashboard}" class="text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-2">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a th:href="@{/profile}" sec:authorize="isAuthenticated()" class="text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-2">
+                    <i class="fas fa-user"></i> Profile
+                </a>
+                <a th:href="@{/inbox}" sec:authorize="isAuthenticated()" class="text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-2">
+                    <i class="fas fa-inbox"></i> Inbox
+                </a>
+                <a th:href="@{/admin}" sec:authorize="hasRole('ADMIN')" class="text-blue-600 font-medium flex items-center gap-2">
+                    <i class="fas fa-cog"></i> Admin
+                </a>
+            </div>
+            <div class="hidden lg:flex items-center gap-4">
+                <a th:href="@{/login}" sec:authorize="!isAuthenticated()" class="text-slate-600 hover:text-slate-900 transition-colors">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+                <a th:href="@{/register}" sec:authorize="!isAuthenticated()" class="text-slate-600 hover:text-slate-900 transition-colors">
+                    <i class="fas fa-user-plus"></i> Register
+                </a>
+                <span sec:authentication="name" class="text-slate-600 text-sm"></span>
+                <a th:href="@{/logout}" sec:authorize="isAuthenticated()" class="text-slate-600 hover:text-slate-900 transition-colors">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-bold text-slate-900 mb-8 flex items-center gap-2">
+        <i class="fas fa-cog text-blue-600"></i> Admin Dashboard
+    </h1>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-lg border border-slate-200 p-6 hover:shadow-md transition-shadow">
+            <h5 class="text-lg font-semibold text-slate-900 mb-2 flex items-center gap-2">
+                <i class="fas fa-code text-blue-600"></i> Skills
+            </h5>
+            <p class="text-slate-600 mb-4">Manage skills and categories</p>
+            <a th:href="@{/admin/skills}" class="inline-flex items-center justify-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium">
+                Manage Skills
+            </a>
+        </div>
+
+        <div class="bg-white rounded-lg border border-slate-200 p-6 hover:shadow-md transition-shadow">
+            <h5 class="text-lg font-semibold text-slate-900 mb-2 flex items-center gap-2">
+                <i class="fas fa-users text-blue-600"></i> Users
+            </h5>
+            <p class="text-slate-600 mb-4">Manage users and roles</p>
+            <a th:href="@{/admin/users}" class="inline-flex items-center justify-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium">
+                Manage Users
+            </a>
+        </div>
+    </div>
+</main>
+
+
+<footer class="bg-slate-100 border-t border-slate-200 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <p class="text-slate-600 text-sm">&copy; 2026 SkillShare. All rights reserved.</p>
+    </div>
+</footer>
+</body>
+</html>

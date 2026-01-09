@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inbox - SkillShare</title>
+
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .message-bubble {
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+        }
+        .message-sent {
+            background-color: #3b82f6;
+            color: white;
+            margin-left: 20%;
+        }
+        .message-received {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            margin-right: 20%;
+        }
+    </style>
+</head>
+<body class="bg-slate-50">
+
+<nav class="bg-slate-900 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex h-16 items-center justify-between">
+            <a th:href="@{/dashboard}" class="flex items-center gap-2 text-white font-semibold text-lg hover:text-slate-300 transition">
+                <i class="fas fa-graduation-cap"></i> SkillShare
+            </a>
+            <div class="hidden md:flex items-center gap-6">
+                <a th:href="@{/dashboard}" class="text-slate-300 hover:text-white transition">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a sec:authorize="isAuthenticated()" th:href="@{/profile}" class="text-slate-300 hover:text-white transition">
+                    <i class="fas fa-user"></i> Profile
+                </a>
+                <a sec:authorize="isAuthenticated()" th:href="@{/inbox}" class="text-blue-400 border-b-2 border-blue-400 pb-1">
+                    <i class="fas fa-inbox"></i> Inbox
+                </a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="text-slate-300 hover:text-white transition">
+                    <i class="fas fa-cog"></i> Admin
+                </a>
+            </div>
+            <div class="flex items-center gap-4">
+                <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="text-slate-300 hover:text-white transition">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+                <a sec:authorize="!isAuthenticated()" th:href="@{/register}" class="text-slate-300 hover:text-white transition">
+                    <i class="fas fa-user-plus"></i> Register
+                </a>
+                <span sec:authorize="isAuthenticated()" class="text-slate-300" sec:authentication="name"></span>
+                <a sec:authorize="isAuthenticated()" th:href="@{/logout}" class="text-slate-300 hover:text-white transition">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-bold text-slate-900 mb-8"><i class="fas fa-inbox"></i> Inbox</h1>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+
+        <div th:if="${conversation == null}" class="col-span-1">
+            <div class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
+                <div th:if="${messages != null and !messages.isEmpty()}">
+                    <a th:href="@{/inbox(userId=${msg.senderId == currentUserId ? msg.receiverId : msg.senderId})}"
+                       class="block border-b border-slate-200 p-4 hover:bg-slate-50 transition"
+                       th:each="msg : ${messages}"
+                       th:classappend="${otherUserId != null and ((msg.senderId == currentUserId and msg.receiverId == otherUserId) or (msg.receiverId == currentUserId and msg.senderId == otherUserId))} ? 'bg-blue-50 border-l-4 border-l-blue-500'">
+                        <div class="flex justify-between items-start mb-1">
+                            <h6 class="font-semibold text-slate-900 text-sm" th:text="${msg.senderId == currentUserId ? msg.receiverUsername : msg.senderUsername}"></h6>
+                            <small class="text-slate-500 text-xs" th:text="${#temporals.format(msg.sentAt, 'HH:mm')}"></small>
+                        </div>
+                        <p class="text-slate-600 text-sm truncate" th:text="${msg.content}"></p>
+                    </a>
+                </div>
+                <div th:if="${messages == null or messages.isEmpty()}" class="p-4 text-center text-slate-500 text-sm">
+                    <i class="fas fa-inbox mb-2 block"></i> No messages yet.
+                </div>
+            </div>
+        </div>
+
+
+        <div th:classappend="${conversation != null} ? 'col-span-3' : 'col-span-4'">
+            <div th:if="${conversation != null and !conversation.isEmpty()}">
+                <div class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden mb-4">
+                    <div class="border-b border-slate-200 p-4 bg-slate-50">
+                        <h5 class="font-semibold text-slate-900">Conversation</h5>
+                    </div>
+                    <div class="p-4" style="max-height: 500px; overflow-y: auto;">
+                        <div th:each="msg : ${conversation}">
+                            <div class="message-bubble"
+                                 th:classappend="${msg.isFromCurrentUser} ? 'message-sent' : 'message-received'">
+                                <div class="flex justify-between items-start gap-2 mb-1">
+                                    <strong class="text-sm" th:text="${msg.senderUsername}"></strong>
+                                    <small class="text-xs opacity-75" th:text="${#temporals.format(msg.sentAt, 'HH:mm')}"></small>
+                                </div>
+                                <p class="mb-0 text-sm" th:text="${msg.content}"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <form th:action="@{/inbox/send}" method="post" class="flex gap-2">
+                    <input type="hidden" name="receiverId" th:value="${otherUserId}">
+                    <textarea class="flex-1 p-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                              name="content" rows="2"
+                              placeholder="Type your message..."></textarea>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium">
+                        <i class="fas fa-paper-plane"></i> Send
+                    </button>
+                </form>
+            </div>
+
+            <div th:if="${conversation == null or conversation.isEmpty()}" class="bg-blue-50 border border-blue-200 rounded-lg p-4 text-blue-900 text-sm">
+                <i class="fas fa-info-circle mr-2"></i> Select a conversation or start a new one.
+            </div>
+        </div>
+    </div>
+</main>
+
+
+<footer class="bg-slate-100 border-t border-slate-200 py-4 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <p class="text-slate-600 text-sm">&copy; 2026 SkillShare. All rights reserved.</p>
+    </div>
+</footer>
+</body>
+</html>
